@@ -3,7 +3,7 @@ from mavctl import Navigator
 from src.modules.telemetry.telemetry_service import TelemetryService, TelemetryState
 import time
 
-CONN_STR = "udp:127.0.0.1:14551"
+CONN_STR = "tcp:127.0.0.1:14550"
 
 drone = Navigator(ip=CONN_STR)
 
