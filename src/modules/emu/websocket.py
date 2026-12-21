@@ -149,14 +149,9 @@ class WebSocketBase:
 
 
 class AeacClient(WebSocketBase):
-    def __init__(self, name="UAARG",
-                 url: str | None = None,
-                 token: str | None = None,
-                 subscriber_list=SubscriberList()):
-        if url is None:
-            url = os.getenv("URL")
-        if token is None:
-            token = os.getenv("TOKEN")
+    def __init__(self, name="UAARG", subscriber_list=SubscriberList()):
+        url = os.getenv("URL")
+        token = os.getenv("TOKEN")
         super().__init__(name)  # uavID
         self.name = name
         separator = '&' if '?' in url else '?'
@@ -187,7 +182,7 @@ class AeacClient(WebSocketBase):
             with self.subscriber_list.lock:
                 for subscriber in self.subscriber_list.storage:
                     try:
-                        subscriber.receive_queue.put_nowait(data)
+                        subscriber.put_nowait(data)
                     except Exception as exc:
                         self.log.exception("could not put incoming message on subscriber queue", exc_info=exc)
         except Exception as exc:
@@ -196,4 +191,26 @@ class AeacClient(WebSocketBase):
     def telemetry_request(self):
         data = {'uavId': self.name}
         _dict = {'action': 'telemetry_request', 'data': data}
+        self.send(json.dumps(_dict))
+
+    def send_telemetry(self, unix_time, latitude, longitude,
+                       altitude_agl, horizontal_position_accuracy,
+                       vertical_position_accuracy,
+                       battery_percentage,
+                       mode, telemetry_link_status,
+                       rc_link_status
+                       ):
+        data = {'uavId': self.name, 
+                'unixTime': unix_time,
+                'latitude': latitude,
+                'longitude': longitude,
+                'altitudeAGL': altitude_agl,
+                'horizontalPositionAccuracy': horizontal_position_accuracy,
+                'verticalPositionAccuracy': vertical_position_accuracy,
+                'batteryPercentage': battery_percentage,
+                'mode': mode,
+                'telemetryLinkStatus': telemetry_link_status,
+                'rcLinkStatus': rc_link_status
+                }
+        _dict = {'action': 'telemetry', 'data': data}
         self.send(json.dumps(_dict))

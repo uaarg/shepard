@@ -5,7 +5,6 @@ import os
 import pytest
 from queue import Queue
 from src.modules.emu.websocket import AeacClient
-from src.modules.emu.subscriber import Subscriber
 
 dotenv.load_dotenv()
 pytestmark = pytest.mark.skipif(
@@ -74,19 +73,36 @@ def test_aeac_client():
     try:
         assert wait_until(lambda: aeac_client.connected), "client never connected"
         subscriber_list = aeac_client.subscriber_list
-        subscriber1 = subscriber_list.subscribe("subscriber1")
-        subscriber2 = subscriber_list.subscribe("subscriber2")
+        subscriber1_queue = subscriber_list.subscribe()
+        subscriber2_queue = subscriber_list.subscribe()
 
-        assert isinstance(subscriber1, Subscriber), \
-            f"Expected type 'Subscriber', got subscriber1: '{type(subscriber1).__name__}'"
+        assert isinstance(subscriber1_queue, Queue), \
+            f"Expected type 'Queue', got subscriber1: '{type(subscriber1_queue).__name__}'"
 
-        assert isinstance(subscriber2, Subscriber), \
-            f"Expected type 'Subscriber', got subscriber2: '{type(subscriber2).__name__}'"
+        assert isinstance(subscriber2_queue, Queue), \
+            f"Expected type 'Queue', got subscriber2: '{type(subscriber2_queue).__name__}'"
+
+        aeac_client.send_telemetry(
+            time.time(),
+            53.4960,
+            -113.5500,
+            20.0,
+            1.5,
+            3.0,
+            87.0,
+            'idle',
+            1.0,
+            1.0
+        )
+
+        time.sleep(5)
 
         aeac_client.telemetry_request()
 
-        sub1_msg = find_event(subscriber1.receive_queue, "telemetry_ack")
-        sub2_msg = find_event(subscriber2.receive_queue, "telemetry_ack")
+        time.sleep(5)
+
+        sub1_msg = find_event(subscriber1_queue, "telemetry_ack")
+        sub2_msg = find_event(subscriber2_queue, "telemetry_ack")
 
         assert sub1_msg == sub2_msg, "subscribers received different acks"
     finally:
