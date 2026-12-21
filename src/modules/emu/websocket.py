@@ -40,6 +40,7 @@ class WebSocketBase:
                 self.log.exception("connection crashed")
                 self.log.debug(f"attempting to re-establish connection...")
                 await asyncio.sleep(0.2)
+                attempts += 1
         self.connected = False
 
     def stop(self, timeout: int = 5):
@@ -176,9 +177,9 @@ class AeacClient(WebSocketBase):
             # Create a lock on the subscriber list to avoid subscribers being added while
             # we iterate over the list.
             with self.subscriber_list.lock:
-                for subscriber in self.subscriber_list.storage:
+                for subscriber_queue in self.subscriber_list.storage:
                     try:
-                        subscriber.put_nowait(data)
+                        subscriber_queue.put_nowait(data)
                     except Exception as exc:
                         self.log.exception("could not put incoming message on subscriber queue", exc_info=exc)
         except Exception as exc:
