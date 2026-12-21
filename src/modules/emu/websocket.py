@@ -20,7 +20,6 @@ class WebSocketBase:
         self.loop: Optional[asyncio.AbstractEventLoop] = None
         self.connected = False
         self.stop_event: Optional[asyncio.Event] = None
-        self.received: list[str] = []  # used for testing purposes only
 
     def start_comms(self):
         """
@@ -73,8 +72,8 @@ class WebSocketBase:
 
     def on_message(self, data: str):
         """
-        Called whenever recieving a message. This function only logs the message
-        but issue #91 should distribute the data to subscriber queues.
+        Called whenever recieving a message. This base class function only logs the message
+        but the AEAC client distributes the data to subscriber queues.
         """
         self.log.debug(f"received: {data}")
 
@@ -173,10 +172,7 @@ class AeacClient(WebSocketBase):
         """
         data = await asyncio.to_thread(json.loads, data)  # convert JSON to dict
         self.log.debug("received " + str(data))
-        self.received.append(data)
         try:
-            self.receive_queue.put_nowait(data)  # Python queues are thread-safe by default
-
             # Create a lock on the subscriber list to avoid subscribers being added while
             # we iterate over the list.
             with self.subscriber_list.lock:
