@@ -30,13 +30,13 @@ class WebSocketBase:
         self.thread.start()
 
     async def run_connection(self):
-            """
-            Runs a WebSocket connection to a test server. This function
-            should be replaced with a connection to the real AEAC server.
-            """
-            async with aiohttp.ClientSession() as session:
-                async with session.ws_connect(self.connection_string) as ws:
-                    await self.handle_websocket(ws)
+        """
+        Runs a WebSocket connection to a test server. This function
+        should be replaced with a connection to the real AEAC server.
+        """
+        async with aiohttp.ClientSession() as session:
+            async with session.ws_connect(self.connection_string) as ws:
+                await self.handle_websocket(ws)
 
     async def main(self):
         self.loop = asyncio.get_running_loop()
@@ -207,7 +207,7 @@ class AeacClient(WebSocketBase):
                        mode, telemetry_link_status,
                        rc_link_status
                        ):
-        data = {'uavId': self.name, 
+        data = {'uavId': self.name,
                 'unixTime': unix_time,
                 'latitude': latitude,
                 'longitude': longitude,
