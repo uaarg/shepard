@@ -20,6 +20,7 @@ class WebSocketBase:
         self.loop: Optional[asyncio.AbstractEventLoop] = None
         self.connected = False
         self.stop_event: Optional[asyncio.Event] = None
+        self.connection_string: str = None
 
     def start_comms(self):
         """
@@ -27,6 +28,15 @@ class WebSocketBase:
         """
         self.thread = threading.Thread(target=self.run_event_loop, daemon=True)
         self.thread.start()
+
+    async def run_connection(self):
+            """
+            Runs a WebSocket connection to a test server. This function
+            should be replaced with a connection to the real AEAC server.
+            """
+            async with aiohttp.ClientSession() as session:
+                async with session.ws_connect(self.connection_string) as ws:
+                    await self.handle_websocket(ws)
 
     async def main(self):
         self.loop = asyncio.get_running_loop()
@@ -71,7 +81,7 @@ class WebSocketBase:
         """
         raise NotImplementedError
 
-    def on_message(self, data: str):
+    async def on_message(self, data: str):
         """
         Called whenever recieving a message. This base class function only logs the message
         but the AEAC client distributes the data to subscriber queues.
