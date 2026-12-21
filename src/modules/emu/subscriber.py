@@ -13,7 +13,7 @@ class SubscriberList:
 
     def subscribe(self):
         """
-        Returns an empty queue which is updated whenever the WebSocket client recieves a new message. 
+        Returns an empty queue which is updated whenever the WebSocket client recieves a new message.
         A lock is used whenever adding a subscriber to the list to
         avoid the WebSocket client misreading the number of current subscribers.
         """
