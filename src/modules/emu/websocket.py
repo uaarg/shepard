@@ -196,17 +196,28 @@ class AeacClient(WebSocketBase):
             self.log.exception("could not put incoming message on queue", exc_info=exc)
 
     def telemetry_request(self):
+        """
+        Request telemetry from the server.
+        """
         data = {'uavId': self.name}
         _dict = {'action': 'telemetry_request', 'data': data}
         self.send(json.dumps(_dict))
 
-    def send_telemetry(self, timestamp, latitude, longitude,
-                       altitude_agl, horizontal_accuracy,
+    def send_telemetry(self,
+                       timestamp,
+                       latitude,
+                       longitude,
+                       altitude_agl,
+                       horizontal_accuracy,
                        vertical_accuracy,
                        battery_percent,
-                       flight_mode, telemetry_link_quality,
+                       flight_mode,
+                       telemetry_link_quality,
                        rc_link_quality
                        ):
+        """
+        Send telemetry to the server.
+        """
         data = {'uavId': self.name,
                 'unixTime': timestamp,
                 'latitude': latitude,
