@@ -61,6 +61,18 @@ class Emu:
         """
         self._send_queue.put(message)
 
+    def send_telemetry(self, packet: dict):
+        """
+        sends the same telemetry packet we send the comp server, so emu can
+        forward it if our link to the server drops (#104)
+        dropped if emu isn't connected, otherwise the queue grows every second
+        and emu gets all of it at once when it connects
+        """
+        if not self._is_connected:
+            return
+        content = {"type": "telemetry", "packet": packet}
+        self._send_queue.put(json.dumps(content))
+
     def set_on_connect(self, func: Callable):
         self._on_connect = func
 
