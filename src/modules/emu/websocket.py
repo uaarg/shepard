@@ -200,24 +200,24 @@ class AeacClient(WebSocketBase):
         _dict = {'action': 'telemetry_request', 'data': data}
         self.send(json.dumps(_dict))
 
-    def send_telemetry(self, unix_time, latitude, longitude,
-                       altitude_agl, horizontal_position_accuracy,
-                       vertical_position_accuracy,
-                       battery_percentage,
-                       mode, telemetry_link_status,
-                       rc_link_status
+    def send_telemetry(self, timestamp, latitude, longitude,
+                       altitude_agl, horizontal_accuracy,
+                       vertical_accuracy,
+                       battery_percent,
+                       flight_mode, telemetry_link_quality,
+                       rc_link_quality
                        ):
         data = {'uavId': self.name,
-                'unixTime': unix_time,
+                'unixTime': timestamp,
                 'latitude': latitude,
                 'longitude': longitude,
                 'altitudeAGL': altitude_agl,
-                'horizontalPositionAccuracy': horizontal_position_accuracy,
-                'verticalPositionAccuracy': vertical_position_accuracy,
-                'batteryPercentage': battery_percentage,
-                'mode': mode,
-                'telemetryLinkStatus': telemetry_link_status,
-                'rcLinkStatus': rc_link_status
+                'horizontalPositionAccuracy': horizontal_accuracy,
+                'verticalPositionAccuracy': vertical_accuracy,
+                'batteryPercentage': battery_percent,
+                'mode': flight_mode,
+                'telemetryLinkStatus': telemetry_link_quality,
+                'rcLinkStatus': rc_link_quality
                 }
         _dict = {'action': 'telemetry', 'data': data}
         self.send(json.dumps(_dict))
