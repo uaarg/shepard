@@ -35,14 +35,14 @@ def test_unknown_values_are_null():
 
 
 def test_emu_drops_telemetry_while_disconnected():
-    emu = Emu("res")  # never started so it is not connected
+    emu = Emu("tmp")  # never started so it is not connected
     emu.send_telemetry({"action": "telemetry", "data": {}})
 
     assert emu._send_queue.empty()
 
 
 def test_emu_queues_telemetry_while_connected():
-    emu = Emu("res")
+    emu = Emu("tmp")
     emu._is_connected = True
     packet = {"action": "telemetry", "data": {"uavId": "UAARG"}}
     emu.send_telemetry(packet)
@@ -54,7 +54,7 @@ def test_forwarder_sends_current_state_to_emu():
     # real TelemetryService, just never started (no drone), with a state filled in by hand
     telemetry = TelemetryService(None, uav_id="UAARG")
     telemetry._state = TelemetryState(uav_id="UAARG", latitude=50.1, longitude=-110.7)
-    emu = Emu("res")
+    emu = Emu("tmp")
     emu._is_connected = True
 
     EmuTelemetryForwarder(telemetry, emu).forward_once()
